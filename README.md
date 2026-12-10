@@ -141,41 +141,7 @@ python -m unittest tests.test_workflow
 
 ---
 
-## ☁️ Deployment Guide (Render)
 
-CivicLens AI is designed to run seamlessly as a containerized or cloud-hosted web service on [Render](https://render.com).
-
-### 1. Create a New Web Service on Render
-1. Push your repository to GitHub or GitLab (ensure `.env` is never committed; it is excluded by `.gitignore`).
-2. Log in to [dashboard.render.com](https://dashboard.render.com/) and click **New +** $\rightarrow$ **Web Service**.
-3. Connect your repository.
-
-### 2. Configure Service Settings
-| Setting | Recommended Value |
-|---|---|
-| **Name** | `civiclens-ai` (or your preferred name) |
-| **Language / Runtime** | `Python 3` |
-| **Region** | Closest to your users (e.g., `Singapore` or `Frankfurt`) |
-| **Branch** | `main` |
-| **Build Command** | `pip install -r requirements.txt` |
-| **Start Command** | `python app.py` |
-
-### 3. Add Environment Variables
-In the **Environment** tab on Render, add the following variables:
-
-| Key | Value | Description |
-|---|---|---|
-| `AI_PROVIDER` | `groq` | Configures Groq as the AI inference provider |
-| `GROQ_API_KEY` | `gsk_...` | Your secret Groq API key from console.groq.com |
-| `GROQ_MODEL` | `openai/gpt-oss-20b` | Configured Groq model for fast policy explanations |
-
-> **Note on Port Binding:** Render automatically injects the `PORT` environment variable (e.g. `10000`). `app.py` reads `os.getenv("PORT", "8000")` and binds to `0.0.0.0`, allowing Render's reverse proxy to route traffic directly.
-
-### 4. Hosted Environment Characteristics & Limitations
-- **Cold Starts (Free Tier):** Render free instances spin down after 15 minutes of inactivity. Initial requests after spin-down may take ~45–50 seconds to boot.
-- **In-Memory Session Storage:** Document comparison sessions are maintained in an in-memory LRU cache (`MAX_DOCUMENT_SESSIONS = 100`). If the web service restarts or redeploys, active sessions clear; users simply reload or re-upload their documents.
-- **Stateless PDF Processing:** Uploaded PDFs are parsed in-memory and temporary comparison state is ephemeral, keeping the server private and leak-free.
-- **Outbound Network:** Groq API calls require outbound HTTPS access, which is enabled by default on standard Render web services.
 
 ## Credits
 
